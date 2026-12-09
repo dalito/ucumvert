@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 from lark import LarkError
-from pint import UnitRegistry
+from pint import DimensionalityError, UnitRegistry
 from test_parser import ucum_examples_valid
 
 from ucumvert import (
@@ -14,7 +14,11 @@ from ucumvert import (
 )
 from ucumvert.parser import InvalidUcumError, parse_ucum
 from ucumvert.ucum_pint import find_ucum_codes_that_need_mapping
-from ucumvert.xml_util import get_metric_units, get_non_metric_units
+from ucumvert.xml_util import (
+    get_metric_units,
+    get_non_metric_units,
+    get_units_with_full_definition,
+)
 
 
 def get_unit_atoms():
@@ -269,12 +273,35 @@ def test_parse_ucum_builds_parser_when_none_given_issue62():
         ("[LPF]", "[HPF]", 100),
         ("[in_i'Hg]", "m[Hg].[in_i]/m", 1),
         ("[in_i'H2O]", "m[H2O].[in_i]/m", 1),
+        ("[IU]", "[iU]", 1),  # arbitrary, but defined as each other
     ],
 )
 def test_atom_value_matches_ucum_essence_issue90(ucum_code, ref_code, factor):
     ureg = PintUcumRegistry()
     ref_units = ureg.from_ucum(ref_code).units
     assert ureg.from_ucum(ucum_code).to(ref_units).magnitude == pytest.approx(factor)
+
+
+arbitrary_atoms = [
+    u.code_cs for u in get_units_with_full_definition() if u.is_arbitrary
+]
+
+
+@pytest.mark.parametrize(
+    ("ucum_code", "ref_code"),
+    [
+        *((atom, "1") for atom in arbitrary_atoms),
+        ("[IU]/mL", "/mL"),
+        ("[CFU]", "[IU]"),
+        ("[arb'U]", "[USP'U]"),
+    ],
+)
+def test_arbitrary_unit_is_not_commensurable_issue90(ucum_code, ref_code):
+    # UCUM 24.3: arbitrary units are not commensurable with any other unit
+    ureg = PintUcumRegistry()
+    ref_units = ureg.from_ucum(ref_code).units
+    with pytest.raises(DimensionalityError):
+        ureg.from_ucum(ucum_code).to(ref_units)
 
 
 def test_from_ucum_uses_the_registry_issue79():
