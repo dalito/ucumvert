@@ -165,6 +165,10 @@ british_thermal_unit_mean = 1.05587 * kJ = Btu_m
 #  x_dB = [logfactor] * log( x_lin / [scale] ) / log( [logbase] )
 bel = 1 ; logbase: 10; logfactor:
 
+# UCUM Np maps to pint's neper, which follows ISO 80000-3 (1 Np = 20 lg(e) dB).
+# UCUM defines Np as ln and B as lg of the same ratio (1 Np = lg(e) B), which
+# deviates from ISO by a factor of 2; we deliberately keep the ISO relation.
+
 # pH_value = 1 * mole / liter; logbase: 10; logfactor: -1  # mol/l is reduced to mol - A pint issue?
 
 # Field-level bels use UCUM's "2lg" function (value = 2*log10(x/ref)), so
