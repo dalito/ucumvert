@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 - Handle EOF and Ctrl-C gracefully in interactive mode by @Qrytics in #88
+- Fix values of `[Cal]`, `[LPF]`, `[in_i'Hg]` and `[in_i'H2O]` to match UCUM 2.2 by @dalito in [#91](https://github.com/dalito/ucumvert/pull/91)
+- **Breaking:** UCUM arbitrary units (`[IU]`, `[CFU]`, `[arb'U]`, ...) are no longer
+  commensurable with other units (UCUM 24.3) by @dalito in [#91](https://github.com/dalito/ucumvert/pull/91).
+  Converting them to `dimensionless`, to plain counts or to another arbitrary unit
+  now raises `DimensionalityError`. `[IU]` and `[iU]` stay interchangeable, and
+  prefixed forms such as `m[IU]` still convert.
 
 ## [0.3.3] - 2026-11-06
 
