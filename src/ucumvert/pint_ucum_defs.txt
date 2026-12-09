@@ -45,7 +45,7 @@ homeopathic_potency_of_millesimal_korsakovian_series = 1 = _ = kp_M
 homeopathic_potency_of_quintamillesimal_korsakovian_series = 1 = _ = kp_Q
 
 high_power_field = 1 = _ = HPF
-low_power_field = 1 = _ = LPF
+low_power_field = 100 = _ = LPF
 international_unit = 1 = _ = IU = iU
 arbitrary_unit = 1 = _ = arb_U
 US_pharmacopeia_unit = 1 = _ = USP_U
@@ -108,6 +108,7 @@ Wood_unit = millimeter_Hg * minute / liter = _ =wood_U
 
 twenty_degC_calorie = 4.18190 * J = cal_20  # conversion factors from UCUM-v2.1
 mean_calorie = 4.19002 * J = cal_m  # conversion factors from UCUM-v2.1
+nutrition_label_calorie = kilocalorie = _ = Cal
 
 gregorian_month = gregorian_year/12 = mo_g
 
@@ -293,11 +294,11 @@ decibel_kilowatt = 1 kilowatt; logbase: 10; logfactor: 10
 @alias rem = REM
 
 @alias technical_atmosphere = att
-@alias inch_H2O_60F = in_i_H2O   # UCUM v2.1 does not give a temperature in the definition
-@alias inch_Hg_60F = in_i_Hg   # UCUM v2.1 does not give a temperature in the definition
+# UCUM defines these via m[H2O] and m[Hg], i.e. with conventional densities
+@alias inch_H2O = in_i_H2O
+@alias inch_Hg = in_i_Hg
 
 @alias international_calorie = cal_IT
-@alias calorie = Cal
 @alias byte = By
 
 @alias international_british_thermal_unit = Btu_IT

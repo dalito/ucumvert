@@ -262,6 +262,21 @@ def test_parse_ucum_builds_parser_when_none_given_issue62():
     assert tree.data == "main_term"
 
 
+@pytest.mark.parametrize(
+    ("ucum_code", "ref_code", "factor"),
+    [
+        ("[Cal]", "kcal_th", 1),  # nutrition label Calorie
+        ("[LPF]", "[HPF]", 100),
+        ("[in_i'Hg]", "m[Hg].[in_i]/m", 1),
+        ("[in_i'H2O]", "m[H2O].[in_i]/m", 1),
+    ],
+)
+def test_atom_value_matches_ucum_essence_issue90(ucum_code, ref_code, factor):
+    ureg = PintUcumRegistry()
+    ref_units = ureg.from_ucum(ref_code).units
+    assert ureg.from_ucum(ucum_code).to(ref_units).magnitude == pytest.approx(factor)
+
+
 def test_from_ucum_uses_the_registry_issue79():
     ureg = PintUcumRegistry(non_int_type=Decimal)
     # Quantities of different registries can't be added
