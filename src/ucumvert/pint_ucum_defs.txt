@@ -35,49 +35,51 @@ _10 = 10
 carat_of_gold_alloys = 1 / 24 = _ = car_Au
 Hounsfield_unit = 1 = _ = hnsf_U
 
-homeopathic_potency_of_decimal_series_retired = 1 = _ = hp_X
-homeopathic_potency_of_centesimal_series_retired = 1 = _ = hp_C
-homeopathic_potency_of_millesimal_series_retired = 1 = _ = hp_M
-homeopathic_potency_of_quintamillesimal_series_retired = 1 = _ = hp_Q
-homeopathic_potency_of_decimal_korsakovian_series = 1 = _ = kp_X
-homeopathic_potency_of_centesimal_korsakovian_series = 1 = _ = kp_C
-homeopathic_potency_of_millesimal_korsakovian_series = 1 = _ = kp_M
-homeopathic_potency_of_quintamillesimal_korsakovian_series = 1 = _ = kp_Q
-
 high_power_field = 1 = _ = HPF
-low_power_field = 1 = _ = LPF
-international_unit = 1 = _ = IU = iU
-arbitrary_unit = 1 = _ = arb_U
-US_pharmacopeia_unit = 1 = _ = USP_U
-GPL_unit = 1 = _ = GPL_U
-MPL_unit = 1 = _ = MPL_U
-APL_unit = 1 = _ = APL_U
-Bethesda_unit = 1 = _ = beth_U
-anti_factor_Xa_unit = 1 = _ = anti_Xa_U
-Todd_unit = 1 = _ = todd_U
-Dye_unit = 1 = _ = dye_U
-Somogyi_unit = 1 = _ = smgy_U
-Bodansky_unit = 1 = _ = bdsk_U
-King_Armstrong_unit = 1 = _ = ka_U
-Kunkel_unit = 1 = _ = knk_U
-Mac_Lagan_unit = 1 = _ = mclg_U
-tuberculin_unit = 1 = _ = tb_U
-infectious_dose_cell_culture_50 =  1 = _ = CCID_50
-infectious_dose_tissue_culture_50 = 1 = _ = TCID_50
-infectious_dose_embryo_50 = 1 * 1 = EID_50
-plaque_forming_unit = 1 = PFU
-focus_forming_units = 1 = FFU
-colony_forming_unit = 1 = _ = CFU
-allergene_index_of_reactivity = 1 = IR
-bioequivalent_allergen_unit = 1 = BAU
-allergen_unit = 1
-allergen_unit_for_Ambrosia_artemisiifolia = 1 = _ = Amb_a_1_U
-protein_nitrogen_unit = 1 = PNU
-limit_of_flocculation = 1 = Lf
-D_antigen_unit = 1 = _ = D_ag_U
-fibrinogen_equivalent_unit = 1 = FEU
-ELISA_unit = 1 = ELU
-Ehrlich_unit = 1
+low_power_field = 100 = _ = LPF
+
+# UCUM arbitrary units (isArbitrary="yes") are not commensurable with any other
+# unit (UCUM 24.3), so each one gets its own base dimension.
+homeopathic_potency_of_decimal_series_retired = [homeopathic_potency_of_decimal_series_retired] = _ = hp_X
+homeopathic_potency_of_centesimal_series_retired = [homeopathic_potency_of_centesimal_series_retired] = _ = hp_C
+homeopathic_potency_of_millesimal_series_retired = [homeopathic_potency_of_millesimal_series_retired] = _ = hp_M
+homeopathic_potency_of_quintamillesimal_series_retired = [homeopathic_potency_of_quintamillesimal_series_retired] = _ = hp_Q
+homeopathic_potency_of_decimal_korsakovian_series = [homeopathic_potency_of_decimal_korsakovian_series] = _ = kp_X
+homeopathic_potency_of_centesimal_korsakovian_series = [homeopathic_potency_of_centesimal_korsakovian_series] = _ = kp_C
+homeopathic_potency_of_millesimal_korsakovian_series = [homeopathic_potency_of_millesimal_korsakovian_series] = _ = kp_M
+homeopathic_potency_of_quintamillesimal_korsakovian_series = [homeopathic_potency_of_quintamillesimal_korsakovian_series] = _ = kp_Q
+international_unit = [international_unit] = _ = IU = iU
+arbitrary_unit = [arbitrary_unit] = _ = arb_U
+US_pharmacopeia_unit = [US_pharmacopeia_unit] = _ = USP_U
+GPL_unit = [GPL_unit] = _ = GPL_U
+MPL_unit = [MPL_unit] = _ = MPL_U
+APL_unit = [APL_unit] = _ = APL_U
+Bethesda_unit = [Bethesda_unit] = _ = beth_U
+anti_factor_Xa_unit = [anti_factor_Xa_unit] = _ = anti_Xa_U
+Todd_unit = [Todd_unit] = _ = todd_U
+Dye_unit = [Dye_unit] = _ = dye_U
+Somogyi_unit = [Somogyi_unit] = _ = smgy_U
+Bodansky_unit = [Bodansky_unit] = _ = bdsk_U
+King_Armstrong_unit = [King_Armstrong_unit] = _ = ka_U
+Kunkel_unit = [Kunkel_unit] = _ = knk_U
+Mac_Lagan_unit = [Mac_Lagan_unit] = _ = mclg_U
+tuberculin_unit = [tuberculin_unit] = _ = tb_U
+infectious_dose_cell_culture_50 = [infectious_dose_cell_culture_50] = _ = CCID_50
+infectious_dose_tissue_culture_50 = [infectious_dose_tissue_culture_50] = _ = TCID_50
+infectious_dose_embryo_50 = [infectious_dose_embryo_50] = EID_50
+plaque_forming_unit = [plaque_forming_unit] = PFU
+focus_forming_units = [focus_forming_units] = FFU
+colony_forming_unit = [colony_forming_unit] = _ = CFU
+allergene_index_of_reactivity = [allergene_index_of_reactivity] = IR
+bioequivalent_allergen_unit = [bioequivalent_allergen_unit] = BAU
+allergen_unit = [allergen_unit]
+allergen_unit_for_Ambrosia_artemisiifolia = [allergen_unit_for_Ambrosia_artemisiifolia] = _ = Amb_a_1_U
+protein_nitrogen_unit = [protein_nitrogen_unit] = PNU
+limit_of_flocculation = [limit_of_flocculation] = Lf
+D_antigen_unit = [D_antigen_unit] = _ = D_ag_U
+fibrinogen_equivalent_unit = [fibrinogen_equivalent_unit] = FEU
+ELISA_unit = [ELISA_unit] = ELU
+Ehrlich_unit = [Ehrlich_unit]
 
 charrière = millimeter / 3 = _ = Ch
 inch_us = survey_foot / 12 = _ = in_us
@@ -108,6 +110,7 @@ Wood_unit = millimeter_Hg * minute / liter = _ =wood_U
 
 twenty_degC_calorie = 4.18190 * J = cal_20  # conversion factors from UCUM-v2.1
 mean_calorie = 4.19002 * J = cal_m  # conversion factors from UCUM-v2.1
+nutrition_label_calorie = kilocalorie = _ = Cal
 
 gregorian_month = gregorian_year/12 = mo_g
 
@@ -161,6 +164,10 @@ british_thermal_unit_mean = 1.05587 * kJ = Btu_m
 #  Unit = scale; logbase; logfactor
 #  x_dB = [logfactor] * log( x_lin / [scale] ) / log( [logbase] )
 bel = 1 ; logbase: 10; logfactor:
+
+# UCUM Np maps to pint's neper, which follows ISO 80000-3 (1 Np = 20 lg(e) dB).
+# UCUM defines Np as ln and B as lg of the same ratio (1 Np = lg(e) B), which
+# deviates from ISO by a factor of 2; we deliberately keep the ISO relation.
 
 # pH_value = 1 * mole / liter; logbase: 10; logfactor: -1  # mol/l is reduced to mol - A pint issue?
 
@@ -293,11 +300,11 @@ decibel_kilowatt = 1 kilowatt; logbase: 10; logfactor: 10
 @alias rem = REM
 
 @alias technical_atmosphere = att
-@alias inch_H2O_60F = in_i_H2O   # UCUM v2.1 does not give a temperature in the definition
-@alias inch_Hg_60F = in_i_Hg   # UCUM v2.1 does not give a temperature in the definition
+# UCUM defines these via m[H2O] and m[Hg], i.e. with conventional densities
+@alias inch_H2O = in_i_H2O
+@alias inch_Hg = in_i_Hg
 
 @alias international_calorie = cal_IT
-@alias calorie = Cal
 @alias byte = By
 
 @alias international_british_thermal_unit = Btu_IT
