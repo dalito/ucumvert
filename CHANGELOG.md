@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09
+
 - Handle EOF and Ctrl-C gracefully in interactive mode by @Qrytics in #88
 - Fix values of `[Cal]`, `[LPF]`, `[in_i'Hg]` and `[in_i'H2O]` to match UCUM 2.2 by @dalito in [#91](https://github.com/dalito/ucumvert/pull/91)
 - **Breaking:** UCUM arbitrary units (`[IU]`, `[CFU]`, `[arb'U]`, ...) are no longer
@@ -65,7 +67,8 @@ This release requires Python 3.11+ and pint >= 0.25.0.
 
 Initial release to PyPI.
 
-[Unreleased]: https://github.com/dalito/ucumvert/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/dalito/ucumvert/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/dalito/ucumvert/compare/v0.3.3...v0.4.0
 [0.3.3]: https://github.com/dalito/ucumvert/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/dalito/ucumvert/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/dalito/ucumvert/compare/v0.3.0...v0.3.1
