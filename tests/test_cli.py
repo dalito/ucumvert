@@ -64,6 +64,28 @@ def test_run_grammar_update(tmp_path):
     )
 
 
+def test_grammar_update_runs_before_mapping_report_issue96(monkeypatch, tmp_path):
+    # The mapping report parses all UCUM atoms, so it needs the updated grammar.
+    calls = []
+    monkeypatch.setattr(
+        "ucumvert.cli.update_lark_ucum_grammar_file",
+        lambda **_: calls.append("grammar_update"),
+    )
+    monkeypatch.setattr(
+        "ucumvert.cli.find_matching_pint_definitions",
+        lambda **_: calls.append("mapping_report"),
+    )
+    main_cli(
+        [
+            "--mapping_report",
+            str(tmp_path / "report.txt"),
+            "--grammar_update",
+            str(tmp_path / "grammar.lark"),
+        ]
+    )
+    assert calls == ["grammar_update", "mapping_report"]
+
+
 @pytest.mark.parametrize(("pydot_installed"), [(True), (False)])
 def test_run_interactive(monkeypatch, capsys, pydot_installed):
     if not pydot_installed:
