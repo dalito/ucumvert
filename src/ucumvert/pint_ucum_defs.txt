@@ -73,6 +73,7 @@ colony_forming_unit = [colony_forming_unit] = _ = CFU
 allergene_index_of_reactivity = [allergene_index_of_reactivity] = IR
 bioequivalent_allergen_unit = [bioequivalent_allergen_unit] = BAU
 allergen_unit = [allergen_unit]
+allergen_unit_UA = [allergen_unit_UA] = _ = UA
 allergen_unit_for_Ambrosia_artemisiifolia = [allergen_unit_for_Ambrosia_artemisiifolia] = _ = Amb_a_1_U
 protein_nitrogen_unit = [protein_nitrogen_unit] = PNU
 limit_of_flocculation = [limit_of_flocculation] = Lf
@@ -80,6 +81,9 @@ D_antigen_unit = [D_antigen_unit] = _ = D_ag_U
 fibrinogen_equivalent_unit = [fibrinogen_equivalent_unit] = FEU
 ELISA_unit = [ELISA_unit] = ELU
 Ehrlich_unit = [Ehrlich_unit]
+Shore_A_hardness = [Shore_A_hardness] = _ = Shore_A_scale
+Shore_D_hardness = [Shore_D_hardness] = _ = Shore_D_scale
+Shore_OO_hardness = [Shore_OO_hardness] = _ = Shore_OO_scale
 
 charrière = millimeter / 3 = _ = Ch
 inch_us = survey_foot / 12 = _ = in_us
@@ -123,6 +127,9 @@ Ramdens_chain = 100 * survey_foot = _ = rch_us
 link_for_Ramdens_chain = Ramdens_chain / 100 = _ = rlk_us
 township = survey_mile**2 * 36 = _ = twp
 
+# pint's acre is based on the survey foot
+international_acre = 43560 * international_foot**2 = _ = acr_i
+
 international_fathom = 6 * international_foot = _ = fth_i
 
 printers_line = inch / 12 = _ = lne
@@ -153,7 +160,7 @@ tablespoon_metric = 15 * mL = _ = tbs_m
 
 metric_ounce = 28 * gram = _ = oz_m
 
-phot = 1e-4 * lux
+phot = 1e4 * lux
 
 british_thermal_unit_39F = 1.05967 * kJ = Btu_39
 british_thermal_unit_59F = 1.05480 * kJ = Btu_59
@@ -244,6 +251,7 @@ decibel_kilowatt = 1 kilowatt; logbase: 10; logfactor: 10
 @alias square_survey_mile = smi_us = sct
 
 @alias acre = acr_us
+@alias acre_foot = acr_ft
 @alias square_rod = srd_us
 
 @alias cubic_inch = cin_i
@@ -300,6 +308,7 @@ decibel_kilowatt = 1 kilowatt; logbase: 10; logfactor: 10
 @alias rem = REM
 
 @alias technical_atmosphere = att
+@alias torr = Torr
 # UCUM defines these via m[H2O] and m[Hg], i.e. with conventional densities
 @alias inch_H2O = in_i_H2O
 @alias inch_Hg = in_i_Hg

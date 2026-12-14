@@ -13,6 +13,10 @@ with Path(datadir / "ucum_examples.tsv").open(encoding="utf8") as f:
         if line.startswith("Row #"):
             continue
         line_no, unit = line.split("\t")[:2]
+        if unit == "Torr":
+            # The official examples list "Torr", but UCUM defines "[Torr]".
+            # https://github.com/ucum-org/ucum/issues/464
+            continue
         ucum_examples_valid[line_no] = unit
 
 ucum_examples_valid.update(
@@ -36,10 +40,6 @@ ucum_examples_valid.update(
     ids=[" ".join(kv) for kv in ucum_examples_valid.items()],
 )
 def test_ucum_parser_official_examples(ucum_parser, ucum_code):
-    if ucum_code == "Torr":
-        # Torr is missing in ucum-essence.xml but included in the official examples.
-        # https://github.com/ucum-org/ucum/issues/289
-        pytest.skip("Torr is not defined in official ucum-essence.xml")
     if ucum_code == "[pH]":
         pytest.skip("[ph] = pH_value is not defined in pint due to an issue.")
     ucum_parser.parse(ucum_code)
@@ -58,6 +58,7 @@ def test_ucum_parser_official_examples(ucum_parser, ucum_code):
         "(m/s)2",  # invalid since UCUM v 1.9
         "m{ann1}{ann2}",  # invalid double annotation
         "da",  # invalid prefix-unit combo (a is not metric)
+        "Torr",  # UCUM defines "[Torr]", the official examples list "Torr"
     ],
 )
 def test_ucum_parser_invalid_ucum_codes(ucum_parser, ucum_code):

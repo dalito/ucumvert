@@ -46,6 +46,7 @@ def test_transformability_unitcodes_nocase_to_cased(cased_code, nocase_code):
         "REM": "[REM]",
         "Np": "NEP",
         "st": "STR",
+        "D": "DEB",
         # non-metric units
         "h": "HR",
         "a_t": "ANN_T",

@@ -6,6 +6,7 @@ import pytest
 from pint import get_application_registry
 
 from ucumvert.cli import main_cli, run_cli_app
+from ucumvert.xml_util import root
 
 
 def test_run_cli_app_no_args_entrypoint(monkeypatch, capsys):
@@ -56,8 +57,11 @@ def test_run_mapping_report_generation(tmp_path):
 def test_run_grammar_update(tmp_path):
     dst = tmp_path / "ucum_grammar.lark"
     main_cli(["--grammar_update", str(dst)])
-    expected = dst
-    assert expected.exists()
+    version, revision_date = root.attrib["version"], root.attrib["revision-date"]
+    header = dst.read_text(encoding="utf8").splitlines()[0]
+    assert (
+        header == f"# Based on UCUM specification (Version {version}, {revision_date})"
+    )
 
 
 @pytest.mark.parametrize(("pydot_installed"), [(True), (False)])

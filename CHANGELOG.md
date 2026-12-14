@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Update to UCUM 2.3: support the new units `[UA]`, `D` (debye), `[Torr]`, `[acr_ft]`,
+  `[acr_i]` and the Shore hardness scales `[Shore_A_scale]`, `[Shore_D_scale]` and
+  `[Shore_OO_scale]` (#93).
+- Fix the value of the phot (`ph`): 1 ph = 10⁴ lx, not 10⁻⁴ lx as in UCUM 2.2.
+  Conversions involving `ph` change by a factor of 10⁸ (#93).
+
 ## [0.4.0] - 2026-12-09
 
 - Handle EOF and Ctrl-C gracefully in interactive mode by @Qrytics in #88
