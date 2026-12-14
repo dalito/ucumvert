@@ -293,8 +293,6 @@ UCUM_LESS_PRECISE_VALUES = {
     "mo_s": 5e-8,
     # UCUM 3.085678e16 m; pint 3.0856775815e16 m (au / tan(1 arcsec))
     "pc": 2e-7,
-    # UCUM 0.013837 [in_i]; pint [in_i]/72.27 (TeX point)
-    "[pnt_pr]": 2e-8,
     # UCUM 1.054350 kJ; pint 1.0543502645 kJ (cal_th * lb/kg * degR/K)
     "[Btu_th]": 3e-7,
     # UCUM 3.33564e-30 C.m; pint 3.3356409520e-30 C.m (1e-18 statC.cm)

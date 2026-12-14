@@ -25,6 +25,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A leading solidus inverts only the unit that follows it, so `/s.m` is m/s, by @dalito
   in [#100](https://github.com/dalito/ucumvert/pull/100). Before, it inverted the whole
   term. `parse_ucum` returns a different tree for such codes.
+- Define the printer's point `[pnt_pr]` and pica `[pca_pr]` as in UCUM, 0.013837 in, instead of
+  the TeX point by @dalito in [#104](https://github.com/dalito/ucumvert/pull/104). pint names
+  them `american_printers_point` and `american_printers_pica`.
 
 ## [0.4.0] - 2026-12-09
 
