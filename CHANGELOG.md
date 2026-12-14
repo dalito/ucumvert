@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   international foot, by @dalito in [#94](https://github.com/dalito/ucumvert/pull/94).
   pint now names them `rod_us`, `chain_us`, `link_us`, `fathom_us`, `furlong_us`,
   `square_rod_us` and `acre_us`.
+- Update the grammar before running the other CLI commands by @dalito in
+  [#97](https://github.com/dalito/ucumvert/pull/97).
 
 ## [0.4.0] - 2026-12-09
 

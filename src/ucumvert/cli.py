@@ -88,12 +88,13 @@ class DecentFormatter(argparse.HelpFormatter):
 def root_cmds(args):
     if args.version:
         print(f"ucumvert {ucumvert.__version__}")
+    # Update the grammar first, the other commands parse with it.
+    if args.grammar_update:
+        update_lark_ucum_grammar_file(grammar_file=args.grammar_update)
     if args.interactive:
         interactive()
     if args.mapping_report:
         find_matching_pint_definitions(report_file=args.mapping_report)
-    if args.grammar_update:
-        update_lark_ucum_grammar_file(grammar_file=args.grammar_update)
 
 
 def create_root_parser():
