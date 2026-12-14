@@ -369,7 +369,7 @@ def find_matching_pint_definitions(report_file: Path | None = None) -> None:
                         "meter"
                     )
                     report.append(
-                        f"# {lookup_str:>10} --> {pint_prefix} (default registry)"
+                        f"# {ucum_code:>10} --> {pint_prefix} (default registry)"
                     )
                 else:
                     info = format_unit_as_pint_definition(details_by_unit[ucum_code])
