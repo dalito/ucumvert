@@ -122,12 +122,21 @@ meter_per_square_second_per_square_root_of_hertz = meter / sec**2 / Hz**(1/2)
 
 cord = 4 * 4 * 8 * international_foot**3 = _ = cr_i
 
+# UCUM bases the US lengths on the survey foot. pint 0.26 moved its rod, chain,
+# acre etc. to the international foot, so they are defined here independently.
 survey_yard = 3 * survey_foot = _ = yd_us
+rod_us = 16.5 * survey_foot = _ = rd_us
+chain_us = 4 * rod_us = _ = ch_us
+link_us = chain_us / 100 = _ = lk_us
+fathom_us = 6 * survey_foot = _ = fth_us
+furlong_us = 40 * rod_us = _ = fur_us
+square_rod_us = rod_us**2 = _ = srd_us
+acre_us = 160 * square_rod_us = _ = acr_us
+acre_foot_us = acre_us * survey_foot = _ = acr_ft
 Ramdens_chain = 100 * survey_foot = _ = rch_us
 link_for_Ramdens_chain = Ramdens_chain / 100 = _ = rlk_us
 township = survey_mile**2 * 36 = _ = twp
 
-# pint's acre is based on the survey foot
 international_acre = 43560 * international_foot**2 = _ = acr_i
 
 international_fathom = 6 * international_foot = _ = fth_i
@@ -237,22 +246,13 @@ decibel_kilowatt = 1 kilowatt; logbase: 10; logfactor: 10
 @alias knot = kn_i
 @alias board_foot = bf_i
 
-@alias rod = rd_us
-@alias chain = ch_us
-@alias link = lk_us
 @alias survey_foot = ft_us
-@alias fathom = fth_us
-@alias furlong = fur_us
 @alias survey_mile = mi_us
 
 @alias square_inch = sin_i
 @alias square_foot = sft_i
 @alias square_yard = syd_i
 @alias square_survey_mile = smi_us = sct
-
-@alias acre = acr_us
-@alias acre_foot = acr_ft
-@alias square_rod = srd_us
 
 @alias cubic_inch = cin_i
 @alias fluid_ounce = foz_us

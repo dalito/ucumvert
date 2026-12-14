@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `[Shore_OO_scale]` by @dalito in [#94](https://github.com/dalito/ucumvert/pull/94).
 - Fix the value of the phot (`ph`) to 10⁴ lx by @dalito in [#94](https://github.com/dalito/ucumvert/pull/94).
   UCUM 2.2 had 10⁻⁴ lx, so conversions involving `ph` change by a factor of 10⁸.
+- Fix the US survey lengths `[rd_us]`, `[ch_us]`, `[lk_us]`, `[fth_us]`, `[fur_us]`,
+  `[srd_us]` and `[acr_us]` with pint 0.26, which bases its rod, chain, acre etc. on the
+  international foot, by @dalito in [#94](https://github.com/dalito/ucumvert/pull/94).
+  pint now names them `rod_us`, `chain_us`, `link_us`, `fathom_us`, `furlong_us`,
+  `square_rod_us` and `acre_us`.
 
 ## [0.4.0] - 2026-12-09
 

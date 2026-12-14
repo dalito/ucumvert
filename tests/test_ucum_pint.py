@@ -268,7 +268,16 @@ def test_parse_ucum_builds_parser_when_none_given_issue62():
         ("[IU]", "[iU]", 1),  # arbitrary, but defined as each other
         ("ph", "lx", 1e4),
         ("[acr_i]", "[ft_i]2", 43560),
-        ("[acr_ft]", "[acr_us].[ft_us]", 1),
+        ("[ft_us]", "m", 1200 / 3937),  # US survey lengths
+        ("[rd_us]", "[ft_us]", 16.5),
+        ("[ch_us]", "[ft_us]", 66),
+        ("[lk_us]", "[ft_us]", 0.66),
+        ("[fth_us]", "[ft_us]", 6),
+        ("[fur_us]", "[ft_us]", 660),
+        ("[mi_us]", "[ft_us]", 5280),
+        ("[srd_us]", "[ft_us]2", 272.25),
+        ("[acr_us]", "[ft_us]2", 43560),
+        ("[acr_ft]", "[ft_us]3", 43560),
         ("[Torr]", "atm", 1 / 760),
         ("D", "10*-30.C.m", 3.33564),
     ],
