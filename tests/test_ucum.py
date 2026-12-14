@@ -11,7 +11,7 @@ def get_units_2casings():
     nocase = get_metric_units() + get_non_metric_units()
     ucumvert.xml_util.CODE_ATTRIB = "Code"
     assert len(cased) == len(nocase)
-    return zip(cased, nocase)
+    return list(zip(cased, nocase, strict=True))
 
 
 def get_prefixes_2casings():
@@ -20,7 +20,7 @@ def get_prefixes_2casings():
     ucumvert.xml_util.CODE_ATTRIB = "CODE"
     nocase = get_prefixes()
     ucumvert.xml_util.CODE_ATTRIB = "Code"
-    ret = zip(cased, nocase)
+    ret = list(zip(cased, nocase, strict=True))
     assert len(cased) == len(nocase)
     return ret
 
@@ -46,6 +46,7 @@ def test_transformability_unitcodes_nocase_to_cased(cased_code, nocase_code):
         "REM": "[REM]",
         "Np": "NEP",
         "st": "STR",
+        "D": "DEB",
         # non-metric units
         "h": "HR",
         "a_t": "ANN_T",

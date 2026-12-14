@@ -26,6 +26,11 @@ class UcumUnitDefinition:
     conversion_factor: float = float("Nan")
 
 
+def get_ucum_version() -> tuple[str, str]:
+    """Return version and revision date of the vendored ucum-essence.xml."""
+    return root.attrib["version"], root.attrib["revision-date"]
+
+
 def get_prefixes() -> list:
     prefix_path = ".//{*}prefix[@" + CODE_ATTRIB + "]"
     return [p.attrib[CODE_ATTRIB] for p in root.findall(prefix_path)]

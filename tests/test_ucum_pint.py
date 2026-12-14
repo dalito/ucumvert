@@ -46,10 +46,6 @@ def test_ucum_to_pint(ucum_parser, ureg_std):
     ids=[" ".join(kv) for kv in ucum_examples_valid.items()],
 )
 def test_ucum_to_pint_official_examples(ucum_parser, transform_ucum_pint, ucum_code):
-    if ucum_code == "Torr":
-        # Torr is missing in ucum-essence.xml but included in the official examples.
-        # see https://github.com/ucum-org/ucum/issues/289
-        pytest.skip("Torr is not defined in official ucum-essence.xml")
     if ucum_code == "[pH]":
         # TODO create pint issue
         pytest.skip("[pH] = pH_value is not defined in pint due to an issue.")
@@ -63,10 +59,6 @@ def test_ucum_to_pint_official_examples(ucum_parser, transform_ucum_pint, ucum_c
     ids=[" ".join(kv) for kv in ucum_examples_valid.items()],
 )
 def test_ucum_to_str_official_examples(ucum_parser, transform_ucum_str, ucum_code):
-    if ucum_code == "Torr":
-        # Torr is missing in ucum-essence.xml but included in the official examples.
-        # see https://github.com/ucum-org/ucum/issues/289
-        pytest.skip("Torr is not defined in official ucum-essence.xml")
     if ucum_code == "[pH]":
         # TODO create pint issue
         pytest.skip("[pH] = pH_value is not defined in pint due to an issue.")
@@ -274,6 +266,20 @@ def test_parse_ucum_builds_parser_when_none_given_issue62():
         ("[in_i'Hg]", "m[Hg].[in_i]/m", 1),
         ("[in_i'H2O]", "m[H2O].[in_i]/m", 1),
         ("[IU]", "[iU]", 1),  # arbitrary, but defined as each other
+        ("ph", "lx", 1e4),
+        ("[acr_i]", "[ft_i]2", 43560),
+        ("[ft_us]", "m", 1200 / 3937),  # US survey lengths
+        ("[rd_us]", "[ft_us]", 16.5),
+        ("[ch_us]", "[ft_us]", 66),
+        ("[lk_us]", "[ft_us]", 0.66),
+        ("[fth_us]", "[ft_us]", 6),
+        ("[fur_us]", "[ft_us]", 660),
+        ("[mi_us]", "[ft_us]", 5280),
+        ("[srd_us]", "[ft_us]2", 272.25),
+        ("[acr_us]", "[ft_us]2", 43560),
+        ("[acr_ft]", "[ft_us]3", 43560),
+        ("[Torr]", "atm", 1 / 760),
+        ("D", "10*-30.C.m", 3.33564),
     ],
 )
 def test_atom_value_matches_ucum_essence_issue90(ucum_code, ref_code, factor):
