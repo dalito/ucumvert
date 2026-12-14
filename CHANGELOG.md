@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Update the grammar before running the other CLI commands by @dalito in
+  [#97](https://github.com/dalito/ucumvert/pull/97).
 - Update to UCUM 2.3: support the new units `[UA]`, `D` (debye), `[Torr]`, `[acr_ft]`,
   `[acr_i]` and the Shore hardness scales `[Shore_A_scale]`, `[Shore_D_scale]` and
   `[Shore_OO_scale]` by @dalito in [#94](https://github.com/dalito/ucumvert/pull/94).
