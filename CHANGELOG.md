@@ -22,6 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   yard, `g%` is g/dL, and `[rd_br]`, `[in_br]`, `[Btu]`, `cal_[15]`, `[didot]` and
   `[cicero]` have the UCUM values. `G`, `Mx` and `Oe` use UCUM's SI definitions.
   Several of these units have new pint names, e.g. `gauss_ucum` and `gram_percent`.
+- A leading solidus inverts only the unit that follows it, so `/s.m` is m/s, by @dalito
+  in [#100](https://github.com/dalito/ucumvert/pull/100). Before, it inverted the whole
+  term. `parse_ucum` returns a different tree for such codes.
 
 ## [0.4.0] - 2026-12-09
 

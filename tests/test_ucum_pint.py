@@ -97,6 +97,25 @@ def test_ucum_all_unit_atoms_pint_vs_str(
     assert ureg_ucumvert(result_str) == expected_quantity
 
 
+@pytest.mark.parametrize(
+    ("ucum_code", "equivalent"),
+    [
+        ("/s", "s-1"),
+        ("/s.m", "m/s"),
+        ("/s/m", "s-1.m-1"),
+        ("/[pi].A/m", "A/m/[pi]"),  # definition of Oe
+        ("/(s.m)", "s-1.m-1"),
+        ("/{tot}.m", "m"),
+    ],
+)
+def test_leading_solidus_inverts_the_next_component_issue98(
+    pint_ucum_registry, transform_ucum_str, ucum_code, equivalent
+):
+    expected = pint_ucum_registry.from_ucum(equivalent)
+    assert pint_ucum_registry.from_ucum(ucum_code) == expected
+    assert pint_ucum_registry(transform_ucum_str(parse_ucum(ucum_code))) == expected
+
+
 def test_ucum_preprocessor():
     # Don't use ureg_ucumvert from fixture here, because we want to modify it.
     defdir = Path(__file__).resolve().parents[1] / "src" / "ucumvert"
@@ -287,21 +306,13 @@ UCUM_LESS_PRECISE_VALUES = {
 # Skipped: special units have no linear definition, arbitrary units are not
 # commensurable, and pint makes the mole a base unit instead of 6.02214076e23.
 linear_atoms = [
-    pytest.param(
-        u,
-        id=u.code_cs,
-        marks=pytest.mark.xfail(
-            u.code_cs == "Oe",
-            reason="UCUM defines Oe with a leading solidus, see issue #98",
-            strict=True,
-        ),
-    )
+    u
     for u in get_units_with_full_definition()
     if not (u.is_special or u.is_arbitrary) and u.code_cs != "mol"
 ]
 
 
-@pytest.mark.parametrize("unit", linear_atoms)
+@pytest.mark.parametrize("unit", linear_atoms, ids=[u.code_cs for u in linear_atoms])
 def test_atom_value_matches_definition_in_ucum_essence(pint_ucum_registry, unit):
     defining = pint_ucum_registry.from_ucum(unit.defining_unit)
     expected = float(unit.conversion_factor) * defining.magnitude
