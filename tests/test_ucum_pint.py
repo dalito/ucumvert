@@ -258,34 +258,10 @@ def test_parse_ucum_builds_parser_when_none_given_issue62():
     assert tree.data == "main_term"
 
 
-@pytest.mark.parametrize(
-    ("ucum_code", "ref_code", "factor"),
-    [
-        ("[Cal]", "kcal_th", 1),  # nutrition label Calorie
-        ("[LPF]", "[HPF]", 100),
-        ("[in_i'Hg]", "m[Hg].[in_i]/m", 1),
-        ("[in_i'H2O]", "m[H2O].[in_i]/m", 1),
-        ("[IU]", "[iU]", 1),  # arbitrary, but defined as each other
-        ("ph", "lx", 1e4),
-        ("[acr_i]", "[ft_i]2", 43560),
-        ("[ft_us]", "m", 1200 / 3937),  # US survey lengths
-        ("[rd_us]", "[ft_us]", 16.5),
-        ("[ch_us]", "[ft_us]", 66),
-        ("[lk_us]", "[ft_us]", 0.66),
-        ("[fth_us]", "[ft_us]", 6),
-        ("[fur_us]", "[ft_us]", 660),
-        ("[mi_us]", "[ft_us]", 5280),
-        ("[srd_us]", "[ft_us]2", 272.25),
-        ("[acr_us]", "[ft_us]2", 43560),
-        ("[acr_ft]", "[ft_us]3", 43560),
-        ("[Torr]", "atm", 1 / 760),
-        ("D", "10*-30.C.m", 3.33564),
-    ],
-)
-def test_atom_value_matches_ucum_essence_issue90(ucum_code, ref_code, factor):
-    ureg = PintUcumRegistry()
-    ref_units = ureg.from_ucum(ref_code).units
-    assert ureg.from_ucum(ucum_code).to(ref_units).magnitude == pytest.approx(factor)
+def test_iu_and_lowercase_iu_are_interchangeable(pint_ucum_registry):
+    # Arbitrary units, so test_atom_value_matches_definition_in_ucum_essence skips them.
+    iu = pint_ucum_registry.from_ucum("[iU]").units
+    assert pint_ucum_registry.from_ucum("[IU]").to(iu).magnitude == 1
 
 
 # UCUM values with fewer digits than pint's, for which ucumvert keeps pint's value.
