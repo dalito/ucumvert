@@ -150,6 +150,9 @@ international_acre = 43560 * international_foot**2 = _ = acr_i
 international_fathom = 6 * international_foot = _ = fth_i
 
 printers_line = inch / 12 = _ = lne
+# Adopted by the US type founders in 1886; pint's tex_point is inch / 72.27.
+american_printers_point = 0.013837 * inch = _ = pnt_pr
+american_printers_pica = 12 * american_printers_point = _ = pca_pr
 pied = 32.48 * centimeter  # French foot
 pouce = pied / 12  # French inch
 ligne = pouce / 12  # French line
@@ -335,5 +338,3 @@ decibel_kilowatt = 1 kilowatt; logbase: 10; logfactor: 10
 
 @alias pica = pca
 @alias point = pnt
-@alias tex_point = pnt_pr
-@alias tex_pica = pca_pr
