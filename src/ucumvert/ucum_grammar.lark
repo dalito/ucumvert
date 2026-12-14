@@ -3,9 +3,9 @@
 # and some edge cases not present in the official examples.
 # This file is auto-created by parser.update_lark_ucum_grammar_file
 
-main_term: DIVIDE term
-        | term
+main_term: term
 ?term: term OPERATOR component
+        | DIVIDE component
         | component
 ?component: annotatable ANNOTATION
         | annotatable
