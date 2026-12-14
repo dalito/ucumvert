@@ -17,6 +17,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `square_rod_us` and `acre_us`.
 - Update the grammar before running the other CLI commands by @dalito in
   [#97](https://github.com/dalito/ucumvert/pull/97).
+- Fix units that deviated from `ucum-essence.xml` by @dalito in [#99](https://github.com/dalito/ucumvert/pull/99):
+  `'` and `''` are minute and second of arc, `[cft_i]` and `[cyd_i]` cubic foot and
+  yard, `g%` is g/dL, and `[rd_br]`, `[in_br]`, `[Btu]`, `cal_[15]`, `[didot]` and
+  `[cicero]` have the UCUM values. `G`, `Mx` and `Oe` use UCUM's SI definitions.
+  Several of these units have new pint names, e.g. `gauss_ucum` and `gram_percent`.
 
 ## [0.4.0] - 2026-12-09
 

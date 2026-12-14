@@ -50,8 +50,9 @@ def test_run_interactive_eof_exits_cleanly(monkeypatch, capsys):
 def test_run_mapping_report_generation(tmp_path):
     dst = tmp_path / "mapping.txt"
     main_cli(["--mapping_report", str(dst)])
-    expected = dst
-    assert expected.exists()
+    report = dst.read_text(encoding="utf8").splitlines()
+    # "G" is both a prefix (giga) and a unit (gauss); prefixes are listed by code.
+    assert "#          G --> giga (default registry)" in report
 
 
 def test_run_grammar_update(tmp_path):

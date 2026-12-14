@@ -41,10 +41,10 @@ MAPPINGS_UCUM_TO_PINT = {
     # all good!
     # === metric units ===
     "cal_[20]": "cal_20",
-    "cal_[15]": "cal_15",
+    "cal_[15]": "fifteen_degC_calorie",
     "m[H2O]": "meter_H2O",
     "m[Hg]": "meter_Hg",
-    "g%": "g%",  # invalid as unit name but correctly parsed as <Unit('gram * percent')>
+    "g%": "gram_percent",
     "B[SPL]": "B_SPL",
     "B[V]": "B_V",
     "B[mV]": "B_mV",
@@ -56,8 +56,8 @@ MAPPINGS_UCUM_TO_PINT = {
     "10*": "_10",
     "10^": "_10",
     "%": "%",  # invalid as unit name but correctly parsed as <Unit('percent')>
-    "'": "minute",
-    "''": "second",
+    "'": "arcminute",
+    "''": "arcsecond",
     "[in_i'H2O]": "in_i_H2O",
     "[in_i'Hg]": "in_i_Hg",
     "[wood'U]": "wood_U",
@@ -102,6 +102,12 @@ MAPPINGS_UCUM_TO_PINT = {
     "[EU]": "Ehrlich_unit",
     "R": "roentgen",
     "ph": "phot",
+    "[Btu]": "thermochemical_british_thermal_unit",
+    "[didot]": "didot_ucum",
+    "[cicero]": "cicero_ucum",
+    "G": "gauss_ucum",
+    "Mx": "maxwell_ucum",
+    "Oe": "oersted_ucum",
     "[g]": "standard_gravity",
     "[G]": "gravitational_constant",
     "[h]": "planck_constant",
@@ -369,7 +375,7 @@ def find_matching_pint_definitions(report_file: Path | None = None) -> None:
                         "meter"
                     )
                     report.append(
-                        f"# {lookup_str:>10} --> {pint_prefix} (default registry)"
+                        f"# {ucum_code:>10} --> {pint_prefix} (default registry)"
                     )
                 else:
                     info = format_unit_as_pint_definition(details_by_unit[ucum_code])

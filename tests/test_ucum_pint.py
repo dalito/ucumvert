@@ -258,34 +258,56 @@ def test_parse_ucum_builds_parser_when_none_given_issue62():
     assert tree.data == "main_term"
 
 
-@pytest.mark.parametrize(
-    ("ucum_code", "ref_code", "factor"),
-    [
-        ("[Cal]", "kcal_th", 1),  # nutrition label Calorie
-        ("[LPF]", "[HPF]", 100),
-        ("[in_i'Hg]", "m[Hg].[in_i]/m", 1),
-        ("[in_i'H2O]", "m[H2O].[in_i]/m", 1),
-        ("[IU]", "[iU]", 1),  # arbitrary, but defined as each other
-        ("ph", "lx", 1e4),
-        ("[acr_i]", "[ft_i]2", 43560),
-        ("[ft_us]", "m", 1200 / 3937),  # US survey lengths
-        ("[rd_us]", "[ft_us]", 16.5),
-        ("[ch_us]", "[ft_us]", 66),
-        ("[lk_us]", "[ft_us]", 0.66),
-        ("[fth_us]", "[ft_us]", 6),
-        ("[fur_us]", "[ft_us]", 660),
-        ("[mi_us]", "[ft_us]", 5280),
-        ("[srd_us]", "[ft_us]2", 272.25),
-        ("[acr_us]", "[ft_us]2", 43560),
-        ("[acr_ft]", "[ft_us]3", 43560),
-        ("[Torr]", "atm", 1 / 760),
-        ("D", "10*-30.C.m", 3.33564),
-    ],
-)
-def test_atom_value_matches_ucum_essence_issue90(ucum_code, ref_code, factor):
-    ureg = PintUcumRegistry()
-    ref_units = ureg.from_ucum(ref_code).units
-    assert ureg.from_ucum(ucum_code).to(ref_units).magnitude == pytest.approx(factor)
+def test_iu_and_lowercase_iu_are_interchangeable(pint_ucum_registry):
+    # Arbitrary units, so test_atom_value_matches_definition_in_ucum_essence skips them.
+    iu = pint_ucum_registry.from_ucum("[iU]").units
+    assert pint_ucum_registry.from_ucum("[IU]").to(iu).magnitude == 1
+
+
+# UCUM values with fewer digits than pint's, for which ucumvert keeps pint's value.
+# Each entry gives the allowed relative deviation; the comment gives UCUM's value
+# and pint's value with its source.
+UCUM_LESS_PRECISE_VALUES = {
+    # UCUM 365.24219 d; pint 365.242190402 d (mean tropical year at J2000)
+    "a_t": 2e-9,
+    # UCUM 29.53059 d; pint 29.530589 d
+    "mo_s": 5e-8,
+    # UCUM 3.085678e16 m; pint 3.0856775815e16 m (au / tan(1 arcsec))
+    "pc": 2e-7,
+    # UCUM 0.013837 [in_i]; pint [in_i]/72.27 (TeX point)
+    "[pnt_pr]": 2e-8,
+    # UCUM 1.054350 kJ; pint 1.0543502645 kJ (cal_th * lb/kg * degR/K)
+    "[Btu_th]": 3e-7,
+    # UCUM 3.33564e-30 C.m; pint 3.3356409520e-30 C.m (1e-18 statC.cm)
+    "D": 3e-7,
+    # UCUM 133.3220 kPa; pint 133.322387415 kPa (13595.1 kg/m3 * g_n), not a rounding
+    "m[Hg]": 3e-6,
+}
+
+# Skipped: special units have no linear definition, arbitrary units are not
+# commensurable, and pint makes the mole a base unit instead of 6.02214076e23.
+linear_atoms = [
+    pytest.param(
+        u,
+        id=u.code_cs,
+        marks=pytest.mark.xfail(
+            u.code_cs == "Oe",
+            reason="UCUM defines Oe with a leading solidus, see issue #98",
+            strict=True,
+        ),
+    )
+    for u in get_units_with_full_definition()
+    if not (u.is_special or u.is_arbitrary) and u.code_cs != "mol"
+]
+
+
+@pytest.mark.parametrize("unit", linear_atoms)
+def test_atom_value_matches_definition_in_ucum_essence(pint_ucum_registry, unit):
+    defining = pint_ucum_registry.from_ucum(unit.defining_unit)
+    expected = float(unit.conversion_factor) * defining.magnitude
+    value = pint_ucum_registry.from_ucum(unit.code_cs).to(defining.units).magnitude
+    rel = UCUM_LESS_PRECISE_VALUES.get(unit.code_cs, 1e-12)
+    assert value == pytest.approx(expected, rel=rel, abs=0)
 
 
 arbitrary_atoms = [
