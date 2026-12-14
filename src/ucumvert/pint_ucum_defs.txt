@@ -114,7 +114,15 @@ Wood_unit = millimeter_Hg * minute / liter = _ =wood_U
 
 twenty_degC_calorie = 4.18190 * J = cal_20  # conversion factors from UCUM-v2.1
 mean_calorie = 4.19002 * J = cal_m  # conversion factors from UCUM-v2.1
+fifteen_degC_calorie = 4.18580 * J  # pint's cal_15 is 4.1855 J
 nutrition_label_calorie = kilocalorie = _ = Cal
+
+gram_percent = gram / deciliter
+
+# UCUM defines these units in SI; pint's gauss etc. use the Gaussian dimensions.
+gauss_ucum = 1e-4 * tesla
+maxwell_ucum = 1e-8 * weber
+oersted_ucum = 250 / π * ampere / meter
 
 gregorian_month = gregorian_year/12 = mo_g
 
@@ -145,11 +153,14 @@ printers_line = inch / 12 = _ = lne
 pied = 32.48 * centimeter  # French foot
 pouce = pied / 12  # French inch
 ligne = pouce / 12  # French line
+# UCUM derives the didot from its pied; pint's didot is the metric 1/2660 m.
+didot_ucum = ligne / 6
+cicero_ucum = 12 * didot_ucum
 
 # old imperial units that should not be used but are defined in UCUM
-inch_imperial = 25.4000508 * millimeter = _ = in_br
+inch_imperial = 2.539998 * centimeter = _ = in_br
 foot_imperial = 12 * inch_imperial = _ = ft_br
-rod_imperial = 16.5 * inch_imperial = _ = rd_br
+rod_imperial = 16.5 * foot_imperial = _ = rd_br
 chain_imperial = 4 * rod_imperial = _ = ch_br
 link_imperial = chain_imperial / 100 = _ = lk_br
 fathom_imperial = 6 * foot_imperial = _ = fth_br
@@ -255,6 +266,8 @@ decibel_kilowatt = 1 kilowatt; logbase: 10; logfactor: 10
 @alias square_survey_mile = smi_us = sct
 
 @alias cubic_inch = cin_i
+@alias cubic_foot = cft_i
+@alias cubic_yard = cyd_i
 @alias fluid_ounce = foz_us
 @alias tablespoon = tbs_us
 @alias teaspoon = tsp_us

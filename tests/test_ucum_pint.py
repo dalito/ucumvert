@@ -288,6 +288,52 @@ def test_atom_value_matches_ucum_essence_issue90(ucum_code, ref_code, factor):
     assert ureg.from_ucum(ucum_code).to(ref_units).magnitude == pytest.approx(factor)
 
 
+# UCUM values with fewer digits than pint's, for which ucumvert keeps pint's value.
+# Each entry gives the allowed relative deviation; the comment gives UCUM's value
+# and pint's value with its source.
+UCUM_LESS_PRECISE_VALUES = {
+    # UCUM 365.24219 d; pint 365.242190402 d (mean tropical year at J2000)
+    "a_t": 2e-9,
+    # UCUM 29.53059 d; pint 29.530589 d
+    "mo_s": 5e-8,
+    # UCUM 3.085678e16 m; pint 3.0856775815e16 m (au / tan(1 arcsec))
+    "pc": 2e-7,
+    # UCUM 0.013837 [in_i]; pint [in_i]/72.27 (TeX point)
+    "[pnt_pr]": 2e-8,
+    # UCUM 1.054350 kJ; pint 1.0543502645 kJ (cal_th * lb/kg * degR/K)
+    "[Btu_th]": 3e-7,
+    # UCUM 3.33564e-30 C.m; pint 3.3356409520e-30 C.m (1e-18 statC.cm)
+    "D": 3e-7,
+    # UCUM 133.3220 kPa; pint 133.322387415 kPa (13595.1 kg/m3 * g_n), not a rounding
+    "m[Hg]": 3e-6,
+}
+
+# Skipped: special units have no linear definition, arbitrary units are not
+# commensurable, and pint makes the mole a base unit instead of 6.02214076e23.
+linear_atoms = [
+    pytest.param(
+        u,
+        id=u.code_cs,
+        marks=pytest.mark.xfail(
+            u.code_cs == "Oe",
+            reason="UCUM defines Oe with a leading solidus, see issue #98",
+            strict=True,
+        ),
+    )
+    for u in get_units_with_full_definition()
+    if not (u.is_special or u.is_arbitrary) and u.code_cs != "mol"
+]
+
+
+@pytest.mark.parametrize("unit", linear_atoms)
+def test_atom_value_matches_definition_in_ucum_essence(pint_ucum_registry, unit):
+    defining = pint_ucum_registry.from_ucum(unit.defining_unit)
+    expected = float(unit.conversion_factor) * defining.magnitude
+    value = pint_ucum_registry.from_ucum(unit.code_cs).to(defining.units).magnitude
+    rel = UCUM_LESS_PRECISE_VALUES.get(unit.code_cs, 1e-12)
+    assert value == pytest.approx(expected, rel=rel, abs=0)
+
+
 arbitrary_atoms = [
     u.code_cs for u in get_units_with_full_definition() if u.is_arbitrary
 ]
