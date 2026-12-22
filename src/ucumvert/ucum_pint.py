@@ -179,6 +179,7 @@ EXACT_UCUM_EQUIVALENTS = {
     "revolutions_per_minute": (("circ", 1), ("min", -1)),
     "revolutions_per_second": (("circ", 1), ("s", -1)),
     "force_kilogram": (("kgf", 1),),
+    "dtex": (("dtex", 1),),
     "nit": (("cd", 1), ("m", -2)),
     "delta_degree_Celsius": (("K", 1),),
     "delta_degree_Fahrenheit": (("[degR]", 1),),
@@ -475,6 +476,13 @@ class UcumUnit(Unit):
                     f"exponent {exponent}."
                 )
                 raise NoUcumCodeError(msg)
+            is_alone = len(items) == 1 and exponent == 1
+            if not is_alone and not self._REGISTRY._is_multiplicative(pint_name):  # noqa: SLF001
+                msg = (
+                    f"UCUM does not allow '{pint_name}' in products or powers, "
+                    "because its scale has an offset or is logarithmic."
+                )
+                raise NoUcumCodeError(msg)
             for atom, atom_exponent in self._REGISTRY._ucum_factors(pint_name):  # noqa: SLF001
                 total = atom_exponent * int(exponent)
                 code.append(atom if total == 1 else f"{atom}{total}")
@@ -561,6 +569,9 @@ class PintUcumRegistry(UnitRegistry):
             prefix = self._ucum_prefixes_by_pint_name.get(prefix_name)
             factors = self._ucum_factors_by_pint_name.get(base_name)
             if not (prefix and factors):
+                continue
+            # pint also splits symbols: a user-defined "mug" is not m + ug.
+            if prefix_name + base_name != pint_name:
                 continue
             (atom, exponent), *others = factors
             # Codes that are already prefixed, like "har", are not metric atoms.

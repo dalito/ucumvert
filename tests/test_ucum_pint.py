@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from lark import LarkError
 from pint import DimensionalityError, UnitRegistry
+from pint.util import UnitsContainer
 from test_parser import ucum_examples_valid
 
 from ucumvert import (
@@ -427,6 +428,7 @@ def test_to_ucum_round_trip_issue10(pint_ucum_registry, ucum_code):
         ("kilodalton", "ku"),
         ("hectare", "har"),
         ("degC/minute", "K.min-1"),
+        ("dtex", "dtex"),
     ],
 )
 def test_to_ucum_issue10(pint_ucum_registry, pint_unit, ucum_code):
@@ -447,6 +449,11 @@ def test_to_ucum_issue10(pint_ucum_registry, pint_unit, ucum_code):
         ("percent*slope", "slope"),
         ("megahectare", "megahectare"),
         ("decibelmilliwatt", "decibelmilliwatt"),
+        # Special units are valid only on their own. As strings, pint would read
+        # these as temperature differences.
+        (UnitsContainer({"degree_Celsius": 2}), "degree_Celsius"),
+        (UnitsContainer({"joule": 1, "degree_Celsius": -1}), "degree_Celsius"),
+        (UnitsContainer({"decibel": 1, "meter": -1}), "decibel"),
     ],
 )
 def test_to_ucum_without_exact_code_raises_issue10(
@@ -458,9 +465,9 @@ def test_to_ucum_without_exact_code_raises_issue10(
 
 def test_to_ucum_on_customized_registry_issue10():
     ureg = PintUcumRegistry(non_int_type=Decimal)
-    ureg.define("smurf = 15 * centimeter")
-    with pytest.raises(NoUcumCodeError, match="'smurf'"):
-        ureg.Unit("smurf").to_ucum()
+    ureg.define("mug = 350 * milliliter")  # not m + ug
+    with pytest.raises(NoUcumCodeError, match="'mug'"):
+        ureg.Unit("mug").to_ucum()
     ureg.preprocessors.append(ucum_preprocessor)
     density = ureg("kg") / ureg("m") ** Decimal(3)
     assert density.to(ureg("g/cm3").units).to_ucum() == "g.cm-3"
