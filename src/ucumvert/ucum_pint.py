@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import logging
 from pathlib import Path
+from typing import TypeAlias
 
 from lark import Transformer
 from lark.exceptions import VisitError
@@ -12,12 +13,14 @@ from pint import (
     UnitRegistry,
     get_application_registry,
 )
+from pint.registry import Quantity, Unit
 
 from ucumvert.parser import (
     get_ucum_parser,
     parse_ucum,
 )
 from ucumvert.xml_util import (
+    get_base_units,
     get_metric_units,
     get_non_metric_units,
     get_prefixes,
@@ -130,6 +133,27 @@ MAPPINGS_UCUM_PREFIXED_TO_PINT = {
     "dB[kW]": "decibel_kilowatt",
     "hbar": "hectobar",  # pint's hbar is the reduced Planck constant
 }
+
+# Codes to write where several UCUM atoms map to the same pint unit.
+PREFERRED_UCUM_ATOMS = frozenset(
+    {
+        "L",
+        "S",
+        "a",
+        "mo",
+        "cal",
+        "bit",
+        "10*",
+        "[IU]",
+        "[hp_X]",
+        "[hp_C]",
+        "[hp_M]",
+        "[hp_Q]",
+        "[crd_us]",
+        "[smi_us]",
+        "[Btu]",
+    }
+)
 
 
 def to_pint_name(ucum_atom):
@@ -399,7 +423,51 @@ def find_matching_pint_definitions(report_file: Path | None = None) -> None:
     logger.info("Created mapping report: %s", report_file)
 
 
+class NoUcumCodeError(ValueError):
+    """Raised when a pint unit cannot be expressed exactly as a UCUM code."""
+
+
+class UcumUnit(Unit):
+    def to_ucum(self) -> str:
+        """Return the UCUM code of the unit.
+
+        Raises
+        ------
+        NoUcumCodeError
+            If no UCUM code denotes exactly this unit.
+        """
+        # Positive exponents first, then by name: equal units give equal codes.
+        items = sorted(self._units.items(), key=lambda item: (item[1] < 0, item[0]))
+        code = []
+        for pint_name, exponent in items:
+            if exponent != int(exponent):
+                msg = (
+                    f"UCUM has no fractional exponents: '{pint_name}' has the "
+                    f"exponent {exponent}."
+                )
+                raise NoUcumCodeError(msg)
+            for atom, atom_exponent in self._REGISTRY._ucum_factors(pint_name):  # noqa: SLF001
+                total = atom_exponent * int(exponent)
+                code.append(atom if total == 1 else f"{atom}{total}")
+        return ".".join(code) or "1"
+
+
+class UcumQuantity(Quantity):
+    def to_ucum(self) -> str:
+        """Return the UCUM code of the unit. The magnitude is not part of the code.
+
+        Raises
+        ------
+        NoUcumCodeError
+            If no UCUM code denotes exactly this unit.
+        """
+        return self.units.to_ucum()
+
+
 class PintUcumRegistry(UnitRegistry):
+    Quantity: TypeAlias = UcumQuantity
+    Unit: TypeAlias = UcumUnit
+
     def _after_init(self) -> None:
         """This is called after all __init__"""
         super()._after_init()  # load pint's default unit definitions
@@ -413,6 +481,52 @@ class PintUcumRegistry(UnitRegistry):
         # Initialise UCUM parser and transformer
         self._ucum_parser = get_ucum_parser()
         self._from_ucum_transformer = UcumToPintTransformer(ureg=self).transform
+
+        self._init_pint_to_ucum_mappings()
+
+    def _init_pint_to_ucum_mappings(self) -> None:
+        """Reverse the mappings from UCUM to pint.
+
+        Names are looked up with get_name, because parsing them as expressions would
+        run the registry's preprocessors.
+        """
+        metric_atoms = [*get_base_units(), *get_metric_units()]
+        self._metric_ucum_atoms = frozenset(metric_atoms)
+        self._ucum_atoms_by_pint_name = {}
+        for atom in [*metric_atoms, *get_non_metric_units()]:
+            try:
+                pint_name = self.get_name(to_pint_name(atom))
+            except UndefinedUnitError:  # "[pH]" and "%[slope]" are no pint units
+                continue
+            if (
+                atom in PREFERRED_UCUM_ATOMS
+                or pint_name not in self._ucum_atoms_by_pint_name
+            ):
+                self._ucum_atoms_by_pint_name[pint_name] = atom
+
+        self._ucum_prefixed_by_pint_name = {
+            self.get_name(name): code
+            for code, name in MAPPINGS_UCUM_PREFIXED_TO_PINT.items()
+        }
+        # Take the names from prefixed grams, because "fm" is pint's unit fermi.
+        self._ucum_prefixes_by_pint_name = {
+            self.get_name(f"{prefix}g").removesuffix("gram"): prefix
+            for prefix in get_prefixes()
+        }
+
+    def _ucum_factors(self, pint_name: str) -> tuple[tuple[str, int], ...]:
+        """Return the UCUM unit codes and exponents for the name of a pint unit."""
+        if pint_name in self._ucum_prefixed_by_pint_name:
+            return ((self._ucum_prefixed_by_pint_name[pint_name], 1),)
+        if pint_name in self._ucum_atoms_by_pint_name:
+            return ((self._ucum_atoms_by_pint_name[pint_name], 1),)
+        for prefix_name, base_name, _ in self.parse_unit_name(pint_name):
+            prefix = self._ucum_prefixes_by_pint_name.get(prefix_name)
+            atom = self._ucum_atoms_by_pint_name.get(base_name)
+            if prefix and atom in self._metric_ucum_atoms:
+                return ((f"{prefix}{atom}", 1),)
+        msg = f"The pint unit '{pint_name}' has no exact UCUM code."
+        raise NoUcumCodeError(msg)
 
     def from_ucum(self, ucum_code):
         """Transform an ucum_code to a pint unit.

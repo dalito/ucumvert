@@ -11,6 +11,7 @@ from ucumvert.parser import (
     update_lark_ucum_grammar_file,
 )
 from ucumvert.ucum_pint import (
+    NoUcumCodeError,
     PintUcumRegistry,
     UcumToPintStrTransformer,
     UcumToPintTransformer,
@@ -32,6 +33,7 @@ except ImportError:  # pragma: no cover
 
 __all__ = [
     "InvalidUcumError",
+    "NoUcumCodeError",
     "PintUcumRegistry",
     "UcumToPintStrTransformer",
     "UcumToPintTransformer",
