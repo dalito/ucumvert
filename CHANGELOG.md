@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Add the method `to_ucum()` to quantities and units of `PintUcumRegistry`. It returns the UCUM
+  code of the unit and raises `NoUcumCodeError` if UCUM cannot express the unit exactly.
 - Fix `hbar` (hectobar), which was converted to the reduced Planck constant.
 
 ## [0.5.0] - 2026-12-22

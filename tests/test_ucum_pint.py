@@ -14,7 +14,10 @@ from ucumvert import (
     ucum_preprocessor,
 )
 from ucumvert.parser import InvalidUcumError, parse_ucum
-from ucumvert.ucum_pint import find_ucum_codes_that_need_mapping
+from ucumvert.ucum_pint import (
+    EXACT_UCUM_EQUIVALENTS,
+    find_ucum_codes_that_need_mapping,
+)
 from ucumvert.xml_util import (
     get_base_units,
     get_metric_units,
@@ -415,6 +418,15 @@ def test_to_ucum_round_trip_issue10(pint_ucum_registry, ucum_code):
         ("cord", "[crd_us]"),
         ("square_survey_mile", "[smi_us]"),
         ("thermochemical_british_thermal_unit", "[Btu]"),
+        # exact equivalents
+        ("watt_hour", "W.h"),
+        ("kilowatt_hour", "kW.h"),
+        ("watt_hour**2", "W2.h2"),
+        ("1/kilowatt_hour", "kW-1.h-1"),
+        ("millimolar", "mmol.L-1"),
+        ("kilodalton", "ku"),
+        ("hectare", "har"),
+        ("degC/minute", "K.min-1"),
     ],
 )
 def test_to_ucum_issue10(pint_ucum_registry, pint_unit, ucum_code):
@@ -432,6 +444,8 @@ def test_to_ucum_issue10(pint_ucum_registry, pint_unit, ucum_code):
         ("m**0.5", "meter"),
         ("kilofoot", "kilofoot"),
         ("percent*slope", "slope"),
+        ("megahectare", "megahectare"),
+        ("decibelmilliwatt", "decibelmilliwatt"),
     ],
 )
 def test_to_ucum_without_exact_code_raises_issue10(
@@ -449,3 +463,11 @@ def test_to_ucum_on_customized_registry_issue10():
     ureg.preprocessors.append(ucum_preprocessor)
     density = ureg("kg") / ureg("m") ** Decimal(3)
     assert density.to(ureg("g/cm3").units).to_ucum() == "g.cm-3"
+
+
+@pytest.mark.parametrize("pint_unit", EXACT_UCUM_EQUIVALENTS)
+def test_exact_equivalent_has_the_same_value_issue10(pint_ucum_registry, pint_unit):
+    quantity = pint_ucum_registry.Quantity(1, pint_unit)
+    equivalent = pint_ucum_registry.from_ucum(quantity.to_ucum())
+    ratio = (equivalent.to_base_units() / quantity.to_base_units()).to("")
+    assert ratio.magnitude == pytest.approx(1, rel=1e-12)

@@ -155,6 +155,34 @@ PREFERRED_UCUM_ATOMS = frozenset(
     }
 )
 
+# UCUM codes and exponents for units that only pint defines. Every entry has exactly
+# the value of the pint unit in all supported pint versions. Left out are:
+# - count: pint defines it as the number 1, so the code "1" would lose its meaning.
+# - gauss, maxwell, oersted: pint's Gaussian dimensions differ from UCUM's SI ones.
+# - acre, rod, chain etc.: their definition differs between pint versions.
+EXACT_UCUM_EQUIVALENTS = {
+    # "pint_unit_name": (("UCUM_code", exponent), ...)
+    "hectare": (("har", 1),),
+    "dalton": (("u", 1),),
+    "watt_hour": (("W", 1), ("h", 1)),
+    "volt_ampere": (("V", 1), ("A", 1)),
+    "ampere_hour": (("A", 1), ("h", 1)),
+    "molar": (("mol", 1), ("L", -1)),
+    "permille": (("[ppth]", 1),),
+    "micron": (("um", 1),),
+    "fermi": (("fm", 1),),
+    "cubic_centimeter": (("cm", 3),),
+    "meter_per_second": (("m", 1), ("s", -1)),
+    "kilometer_per_hour": (("km", 1), ("h", -1)),
+    "mile_per_hour": (("[mi_i]", 1), ("h", -1)),
+    "revolutions_per_minute": (("circ", 1), ("min", -1)),
+    "revolutions_per_second": (("circ", 1), ("s", -1)),
+    "force_kilogram": (("kgf", 1),),
+    "nit": (("cd", 1), ("m", -2)),
+    "delta_degree_Celsius": (("K", 1),),
+    "delta_degree_Fahrenheit": (("[degR]", 1),),
+}
+
 
 def to_pint_name(ucum_atom):
     """Return the name under which a UCUM unit atom is known to pint.
@@ -492,21 +520,20 @@ class PintUcumRegistry(UnitRegistry):
         """
         metric_atoms = [*get_base_units(), *get_metric_units()]
         self._metric_ucum_atoms = frozenset(metric_atoms)
-        self._ucum_atoms_by_pint_name = {}
+        codes_by_pint_name = {}
         for atom in [*metric_atoms, *get_non_metric_units()]:
             try:
                 pint_name = self.get_name(to_pint_name(atom))
             except UndefinedUnitError:  # "[pH]" and "%[slope]" are no pint units
                 continue
-            if (
-                atom in PREFERRED_UCUM_ATOMS
-                or pint_name not in self._ucum_atoms_by_pint_name
-            ):
-                self._ucum_atoms_by_pint_name[pint_name] = atom
+            if atom in PREFERRED_UCUM_ATOMS or pint_name not in codes_by_pint_name:
+                codes_by_pint_name[pint_name] = atom
 
-        self._ucum_prefixed_by_pint_name = {
-            self.get_name(name): code
-            for code, name in MAPPINGS_UCUM_PREFIXED_TO_PINT.items()
+        for code, pint_name in MAPPINGS_UCUM_PREFIXED_TO_PINT.items():
+            codes_by_pint_name[self.get_name(pint_name)] = code
+
+        self._ucum_factors_by_pint_name = EXACT_UCUM_EQUIVALENTS | {
+            pint_name: ((code, 1),) for pint_name, code in codes_by_pint_name.items()
         }
         # Take the names from prefixed grams, because "fm" is pint's unit fermi.
         self._ucum_prefixes_by_pint_name = {
@@ -516,15 +543,17 @@ class PintUcumRegistry(UnitRegistry):
 
     def _ucum_factors(self, pint_name: str) -> tuple[tuple[str, int], ...]:
         """Return the UCUM unit codes and exponents for the name of a pint unit."""
-        if pint_name in self._ucum_prefixed_by_pint_name:
-            return ((self._ucum_prefixed_by_pint_name[pint_name], 1),)
-        if pint_name in self._ucum_atoms_by_pint_name:
-            return ((self._ucum_atoms_by_pint_name[pint_name], 1),)
+        if pint_name in self._ucum_factors_by_pint_name:
+            return self._ucum_factors_by_pint_name[pint_name]
         for prefix_name, base_name, _ in self.parse_unit_name(pint_name):
             prefix = self._ucum_prefixes_by_pint_name.get(prefix_name)
-            atom = self._ucum_atoms_by_pint_name.get(base_name)
-            if prefix and atom in self._metric_ucum_atoms:
-                return ((f"{prefix}{atom}", 1),)
+            factors = self._ucum_factors_by_pint_name.get(base_name)
+            if not (prefix and factors):
+                continue
+            (atom, exponent), *others = factors
+            # Codes that are already prefixed, like "har", are not metric atoms.
+            if atom in self._metric_ucum_atoms and exponent == 1:
+                return ((f"{prefix}{atom}", 1), *others)
         msg = f"The pint unit '{pint_name}' has no exact UCUM code."
         raise NoUcumCodeError(msg)
 
