@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
 - Update to UCUM 2.3: support the new units `[UA]`, `D` (debye), `[Torr]`, `[acr_ft]`,
   `[acr_i]` and the Shore hardness scales `[Shore_A_scale]`, `[Shore_D_scale]` and
   `[Shore_OO_scale]` by @dalito in [#94](https://github.com/dalito/ucumvert/pull/94).
@@ -20,9 +22,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Fix units that deviated from `ucum-essence.xml` by @dalito in [#99](https://github.com/dalito/ucumvert/pull/99):
   `'` and `''` are minute and second of arc, `[cft_i]` and `[cyd_i]` cubic foot and
   yard, `g%` is g/dL, and `[rd_br]`, `[in_br]`, `[Btu]`, `cal_[15]`, `[didot]` and
-  `[cicero]` have the UCUM values. `G`, `Mx` and `Oe` use UCUM's SI definitions.
-  Several of these units have new pint names, e.g. `gauss_ucum` and `gram_percent`.
-- A leading solidus inverts only the unit that follows it, so `/s.m` is m/s, by @dalito
+  `[cicero]` have the UCUM values.
+  Several of these units have new pint names, e.g. `gram_percent`.
+- **Breaking:** `G`, `Mx` and `Oe` use UCUM's SI definitions by @dalito in
+  [#99](https://github.com/dalito/ucumvert/pull/99). They map to `gauss_ucum`,
+  `maxwell_ucum` and `oersted_ucum` and convert to SI units such as tesla. Converting
+  them to pint's Gaussian `gauss`, `maxwell` or `oersted` now raises `DimensionalityError`.
+- **Breaking:** A leading solidus inverts only the unit that follows it, so `/s.m` is m/s, by @dalito
   in [#100](https://github.com/dalito/ucumvert/pull/100). Before, it inverted the whole
   term. `parse_ucum` returns a different tree for such codes.
 - Define the printer's point `[pnt_pr]` and pica `[pca_pr]` as in UCUM, 0.013837 in, instead of
@@ -91,7 +97,8 @@ This release requires Python 3.11+ and pint >= 0.25.0.
 
 Initial release to PyPI.
 
-[Unreleased]: https://github.com/dalito/ucumvert/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/dalito/ucumvert/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/dalito/ucumvert/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/dalito/ucumvert/compare/v0.3.3...v0.4.0
 [0.3.3]: https://github.com/dalito/ucumvert/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/dalito/ucumvert/compare/v0.3.1...v0.3.2
