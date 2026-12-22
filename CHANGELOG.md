@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Fix `hbar` (hectobar), which was converted to the reduced Planck constant.
+
 ## [0.5.0] - 2026-12-22
 
 - Update to UCUM 2.3: support the new units `[UA]`, `D` (debye), `[Torr]`, `[acr_ft]`,

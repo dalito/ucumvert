@@ -117,6 +117,7 @@ MAPPINGS_UCUM_TO_PINT = {
 # non-multiplicative. In pint a prefixed logarithmic unit is a *distinct* unit
 # (decibel is not deci*bel), so prefixed UCUM forms cannot be built by
 # prepending the prefix to the atom. Map the supported decibel forms to pint.
+# Prefixed codes that pint reads as another unit are mapped here as well.
 MAPPINGS_UCUM_PREFIXED_TO_PINT = {
     # "UCUM_prefix+atom": "pint_unit_name"
     "dB": "decibel",
@@ -127,6 +128,7 @@ MAPPINGS_UCUM_PREFIXED_TO_PINT = {
     "dB[10.nV]": "decibel_10nanovolt",
     "dB[W]": "decibelwatt",
     "dB[kW]": "decibel_kilowatt",
+    "hbar": "hectobar",  # pint's hbar is the reduced Planck constant
 }
 
 

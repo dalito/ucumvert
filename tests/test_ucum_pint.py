@@ -167,11 +167,25 @@ def test_annotation_alone_is_unity_issue85(
     assert ureg_ucumvert(transform_ucum_str(parsed_data)) == unity
 
 
-def test_decibel_is_not_decibyte_issue62(ucum_parser, transform_ucum_pint):
-    # "dB" is deci + bel (decibel), it must not be parsed as deci + byte.
-    parsed_data = ucum_parser.parse("dB")
+@pytest.mark.parametrize(
+    ("ucum_code", "pint_name"),
+    [
+        ("dB", "decibel"),  # deci + bel, not deci + byte
+        ("hbar", "hectobar"),  # hecto + bar, not the reduced Planck constant
+    ],
+)
+def test_prefixed_code_is_not_another_pint_unit(
+    ucum_parser,
+    transform_ucum_pint,
+    transform_ucum_str,
+    ureg_ucumvert,
+    ucum_code,
+    pint_name,
+):
+    parsed_data = ucum_parser.parse(ucum_code)
     result = transform_ucum_pint(parsed_data)
-    assert str(result.units) == "decibel"
+    assert str(result.units) == pint_name
+    assert ureg_ucumvert(transform_ucum_str(parsed_data)) == result
 
 
 # UCUM decibel atoms (metric prefix "d" + special "levels" unit) with the
