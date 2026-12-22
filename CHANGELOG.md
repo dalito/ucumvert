@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-22
+
 - Add the method `to_ucum()` to quantities, measurements and units of `PintUcumRegistry` by @dalito in
   [#106](https://github.com/dalito/ucumvert/pull/106).
   It returns the UCUM code of the unit and raises `NoUcumCodeError` if UCUM cannot express the
@@ -104,7 +106,8 @@ This release requires Python 3.11+ and pint >= 0.25.0.
 
 Initial release to PyPI.
 
-[Unreleased]: https://github.com/dalito/ucumvert/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/dalito/ucumvert/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/dalito/ucumvert/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/dalito/ucumvert/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/dalito/ucumvert/compare/v0.3.3...v0.4.0
 [0.3.3]: https://github.com/dalito/ucumvert/compare/v0.3.2...v0.3.3
