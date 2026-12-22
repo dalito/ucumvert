@@ -4,7 +4,6 @@
 # Easier access to UCUM from Python
 
 > **Feedback welcome!**
-> Currently only the conversion direction from UCM to pint is supported.
 > Please review the definitions before you trust them.
 > While we have many tests in place and reviewed the mappings carefully, bugs may still be present.
 
@@ -16,6 +15,7 @@ Note that UCUM does not provide a canonical representation, e.g. `m/s` and `m.s-
 
 - Parser for UCUM unit strings that implements the full grammar.
 - Converter for creating [pint](https://pypi.org/project/pint/) units from UCUM unit strings.
+- Converter for creating UCUM unit strings from pint units.
 - A pint unit definition file [pint_ucum_defs.txt](https://github.com/dalito/ucumvert/blob/main/src/ucumvert/pint_ucum_defs.txt) that extends pint´s default units with UCUM units. All UCUM units from version 2.3 of the specification (December 2026) are included.
 
 **ucumvert** generates the UCUM grammar by filling a template with unit codes, prefixes etc. from the official [ucum-essence.xml](https://github.com/ucum-org/ucum/blob/main/ucum-essence.xml) file (a copy is included in this repo).
@@ -111,6 +111,29 @@ It comes with an additional method `from_ucum` to convert UCUM codes to pint.
 <Quantity(1, 'degree_Celsius')>
 >>>
 ```
+
+Quantities, measurements and units of this registry have a method `to_ucum` that returns the UCUM code of the unit.
+The magnitude and the uncertainty are not part of the code.
+Measurements need the optional package `uncertainties`.
+
+```python
+>>> q = 5 * ureg("kg/m**3")
+>>> q.to_ucum()
+'kg.m-3'
+>>> q.units.to_ucum()
+'kg.m-3'
+>>> ureg("kilowatt_hour").to_ucum()
+'kW.h'
+>>> ureg("slug").to_ucum()
+Traceback (most recent call last):
+  ...
+ucumvert.ucum_pint.NoUcumCodeError: The pint unit 'slug' has no exact UCUM code.
+```
+
+A unit that UCUM cannot express exactly raises `NoUcumCodeError`.
+This includes units that were redefined, for example with `ureg.define("kilobyte = 1024 * byte")`.
+Unpickled objects have the method only if the registry was set as pint's application registry
+with `pint.set_application_registry(ureg)`.
 
 ## Tests
 

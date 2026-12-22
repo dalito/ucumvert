@@ -4,17 +4,23 @@ from pathlib import Path
 import pytest
 from lark import LarkError
 from pint import DimensionalityError, UnitRegistry
+from pint.util import UnitsContainer
 from test_parser import ucum_examples_valid
 
 from ucumvert import (
+    NoUcumCodeError,
     PintUcumRegistry,
     UcumToPintStrTransformer,
     UcumToPintTransformer,
     ucum_preprocessor,
 )
 from ucumvert.parser import InvalidUcumError, parse_ucum
-from ucumvert.ucum_pint import find_ucum_codes_that_need_mapping
+from ucumvert.ucum_pint import (
+    EXACT_UCUM_EQUIVALENTS,
+    find_ucum_codes_that_need_mapping,
+)
 from ucumvert.xml_util import (
+    get_base_units,
     get_metric_units,
     get_non_metric_units,
     get_units_with_full_definition,
@@ -167,11 +173,20 @@ def test_annotation_alone_is_unity_issue85(
     assert ureg_ucumvert(transform_ucum_str(parsed_data)) == unity
 
 
-def test_decibel_is_not_decibyte_issue62(ucum_parser, transform_ucum_pint):
-    # "dB" is deci + bel (decibel), it must not be parsed as deci + byte.
-    parsed_data = ucum_parser.parse("dB")
+@pytest.mark.parametrize(
+    ("ucum_code", "pint_name"),
+    [
+        ("dB", "decibel"),  # deci + bel, not deci + byte
+        ("hbar", "hectobar"),  # hecto + bar, not the reduced Planck constant
+    ],
+)
+def test_prefixed_code_is_not_another_pint_unit(
+    transform_ucum_pint, transform_ucum_str, ureg_ucumvert, ucum_code, pint_name
+):
+    parsed_data = parse_ucum(ucum_code)
     result = transform_ucum_pint(parsed_data)
-    assert str(result.units) == "decibel"
+    assert str(result.units) == pint_name
+    assert ureg_ucumvert(transform_ucum_str(parsed_data)) == result
 
 
 # UCUM decibel atoms (metric prefix "d" + special "levels" unit) with the
@@ -359,3 +374,125 @@ def test_from_ucum_uses_the_registry_issue79():
 def test_from_ucum_decimal_registry_issue79(ucum_code, magnitude):
     ureg = PintUcumRegistry(non_int_type=Decimal)
     assert ureg.from_ucum(ucum_code).to_base_units().magnitude == magnitude
+
+
+@pytest.mark.parametrize(
+    "ucum_code",
+    [
+        c
+        for c in dict.fromkeys(
+            [*ucum_examples_valid.values(), *get_base_units(), *get_unit_atoms()]
+        )
+        # from_ucum does not support [pH]; it turns %[slope] into a product.
+        if c not in ("[pH]", "%[slope]")
+    ],
+)
+def test_to_ucum_round_trip_issue10(pint_ucum_registry, ucum_code):
+    units = pint_ucum_registry.from_ucum(ucum_code).units
+    expected = pint_ucum_registry.Quantity(1, units)
+    assert pint_ucum_registry.from_ucum(units.to_ucum()) == expected
+
+
+@pytest.mark.parametrize(
+    ("pint_unit", "ucum_code"),
+    [
+        ("kg/m**3", "kg.m-3"),
+        ("m*kg", "kg.m"),
+        ("kg*m", "kg.m"),
+        ("1/s", "s-1"),
+        ("m**2.0", "m2"),
+        ("", "1"),
+        ("millimeter_Hg", "mm[Hg]"),
+        ("decibelwatt", "dB[W]"),
+        ("hectobar", "hbar"),
+        ("degC", "Cel"),
+        # preferred code where several codes denote the same pint unit
+        ("liter", "L"),
+        ("siemens", "S"),
+        ("year", "a"),
+        ("month", "mo"),
+        ("calorie", "cal"),
+        ("IU", "[IU]"),
+        ("_10", "10*"),
+        ("hp_X", "[hp_X]"),
+        ("bit", "bit"),
+        ("cord", "[crd_us]"),
+        ("square_survey_mile", "[smi_us]"),
+        ("thermochemical_british_thermal_unit", "[Btu]"),
+        # exact equivalents
+        ("watt_hour", "W.h"),
+        ("kilowatt_hour", "kW.h"),
+        ("watt_hour**2", "W2.h2"),
+        ("1/kilowatt_hour", "kW-1.h-1"),
+        ("millimolar", "mmol.L-1"),
+        ("kilodalton", "ku"),
+        ("hectare", "har"),
+        ("degC/minute", "K.min-1"),
+        ("dtex", "dtex"),
+    ],
+)
+def test_to_ucum_issue10(pint_ucum_registry, pint_unit, ucum_code):
+    quantity = pint_ucum_registry.Quantity(5, pint_unit)
+    assert quantity.to_ucum() == ucum_code
+    assert quantity.units.to_ucum() == ucum_code
+    assert quantity.plus_minus(0.1).to_ucum() == ucum_code
+
+
+@pytest.mark.parametrize(
+    ("pint_unit", "named_unit"),
+    [
+        ("kg/slug", "slug"),
+        ("count", "count"),
+        ("gauss", "gauss"),
+        ("m**0.5", "meter"),
+        ("kilofoot", "kilofoot"),
+        ("percent*slope", "slope"),
+        ("megahectare", "megahectare"),
+        ("decibelmilliwatt", "decibelmilliwatt"),
+        # Special units are valid only on their own. As strings, pint would read
+        # the temperatures as differences.
+        (UnitsContainer({"degree_Celsius": 2}), "degree_Celsius"),
+        (UnitsContainer({"joule": 1, "degree_Celsius": -1}), "degree_Celsius"),
+        ("dB/m", "(delta_)?decibel"),  # pint 0.25 reads a delta unit
+    ],
+)
+def test_to_ucum_without_exact_code_raises_issue10(
+    pint_ucum_registry, pint_unit, named_unit
+):
+    with pytest.raises(NoUcumCodeError, match=rf"'{named_unit}'"):
+        pint_ucum_registry.Unit(pint_unit).to_ucum()
+
+
+@pytest.mark.parametrize(
+    ("definition", "pint_unit"),
+    [
+        ("mug = 350 * milliliter", "mug"),  # not m + ug
+        ("kilobyte = 1024 * byte", "kilobyte"),
+        ("kilo- = 1024", "kilobyte"),
+        ("byte = 7 * bit", "kilobyte"),
+        ("month = 30 * day", "month"),
+        ("day = 20 * hour", "week"),
+        ("watt_hour = 5 * joule", "kilowatt_hour"),
+    ],
+)
+def test_to_ucum_raises_for_custom_definition_issue10(definition, pint_unit):
+    ureg = PintUcumRegistry()
+    ureg.define(definition)
+    with pytest.raises(NoUcumCodeError, match=f"'{pint_unit}'"):
+        ureg.Unit(pint_unit).to_ucum()
+
+
+def test_to_ucum_on_customized_registry_issue10():
+    ureg = PintUcumRegistry(non_int_type=Decimal)
+    ureg.define("@alias gram = gramme")
+    ureg.preprocessors.append(ucum_preprocessor)
+    density = ureg("kg") / ureg("m") ** Decimal(3)
+    assert density.to(ureg("g/cm3").units).to_ucum() == "g.cm-3"
+
+
+@pytest.mark.parametrize("pint_unit", EXACT_UCUM_EQUIVALENTS)
+def test_exact_equivalent_has_the_same_value_issue10(pint_ucum_registry, pint_unit):
+    quantity = pint_ucum_registry.Quantity(1, pint_unit)
+    equivalent = pint_ucum_registry.from_ucum(quantity.to_ucum())
+    ratio = (equivalent.to_base_units() / quantity.to_base_units()).to("")
+    assert ratio.magnitude == pytest.approx(1, rel=1e-12)
