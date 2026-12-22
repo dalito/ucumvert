@@ -463,11 +463,28 @@ def test_to_ucum_without_exact_code_raises_issue10(
         pint_ucum_registry.Unit(pint_unit).to_ucum()
 
 
+@pytest.mark.parametrize(
+    ("definition", "pint_unit"),
+    [
+        ("mug = 350 * milliliter", "mug"),  # not m + ug
+        ("kilobyte = 1024 * byte", "kilobyte"),
+        ("kilo- = 1024", "kilobyte"),
+        ("byte = 7 * bit", "kilobyte"),
+        ("month = 30 * day", "month"),
+        ("day = 20 * hour", "week"),
+        ("watt_hour = 5 * joule", "kilowatt_hour"),
+    ],
+)
+def test_to_ucum_raises_for_custom_definition_issue10(definition, pint_unit):
+    ureg = PintUcumRegistry()
+    ureg.define(definition)
+    with pytest.raises(NoUcumCodeError, match=f"'{pint_unit}'"):
+        ureg.Unit(pint_unit).to_ucum()
+
+
 def test_to_ucum_on_customized_registry_issue10():
     ureg = PintUcumRegistry(non_int_type=Decimal)
-    ureg.define("mug = 350 * milliliter")  # not m + ug
-    with pytest.raises(NoUcumCodeError, match="'mug'"):
-        ureg.Unit("mug").to_ucum()
+    ureg.define("@alias gram = gramme")
     ureg.preprocessors.append(ucum_preprocessor)
     density = ureg("kg") / ureg("m") ** Decimal(3)
     assert density.to(ureg("g/cm3").units).to_ucum() == "g.cm-3"

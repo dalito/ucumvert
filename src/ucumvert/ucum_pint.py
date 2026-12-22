@@ -478,6 +478,12 @@ class UcumUnit(Unit):
                 raise NoUcumCodeError(msg)
             # First, because it raises for names that _is_multiplicative cannot handle.
             factors = self._REGISTRY._ucum_factors(pint_name)  # noqa: SLF001
+            if not self._REGISTRY._has_original_definition(pint_name):  # noqa: SLF001
+                msg = (
+                    f"The pint unit '{pint_name}' or a unit that defines it was "
+                    "redefined and may differ from the UCUM unit."
+                )
+                raise NoUcumCodeError(msg)
             is_alone = len(items) == 1 and exponent == 1
             if not is_alone and not self._REGISTRY._is_multiplicative(pint_name):  # noqa: SLF001
                 msg = (
@@ -562,6 +568,37 @@ class PintUcumRegistry(UnitRegistry):
             self.get_name(f"{prefix}g").removesuffix("gram"): prefix
             for prefix in get_prefixes()
         }
+        # The mappings hold only for the definitions loaded so far.
+        self._original_units = dict(self._units)
+        self._original_prefixes = dict(self._prefixes)
+
+    def _has_original_definition(self, pint_name: str) -> bool:
+        """Tell if a unit and all units that define it are unchanged since creation.
+
+        The definitions are compared because pint may convert with cached factors of
+        the old definition after a unit was redefined.
+        """
+        pint_name = self.get_name(pint_name)
+        definition = self._units[pint_name]
+        originals = []
+        if pint_name in self._original_units:
+            original = self._original_units[pint_name]
+            originals.append((original.converter, original.reference))
+        else:  # pint defines prefixed units when they are first used
+            originals.extend(
+                (
+                    self._original_prefixes[prefix_name].converter,
+                    self.UnitsContainer({base_name: 1}),
+                )
+                for prefix_name, base_name, _ in self.parse_unit_name(pint_name)
+                if prefix_name in self._original_prefixes
+                and prefix_name + base_name == pint_name != base_name
+            )
+        return (definition.converter, definition.reference) in originals and all(
+            self._has_original_definition(name)
+            for name in definition.reference or ()
+            if not name.startswith("[")  # base units refer to their dimension
+        )
 
     def _ucum_factors(self, pint_name: str) -> tuple[tuple[str, int], ...]:
         """Return the UCUM unit codes and exponents for the name of a pint unit."""

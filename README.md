@@ -131,6 +131,7 @@ ucumvert.ucum_pint.NoUcumCodeError: The pint unit 'slug' has no exact UCUM code.
 ```
 
 A unit that UCUM cannot express exactly raises `NoUcumCodeError`.
+This includes units that were redefined, for example with `ureg.define("kilobyte = 1024 * byte")`.
 Unpickled objects have the method only if the registry was set as pint's application registry
 with `pint.set_application_registry(ureg)`.
 
