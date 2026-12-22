@@ -476,6 +476,8 @@ class UcumUnit(Unit):
                     f"exponent {exponent}."
                 )
                 raise NoUcumCodeError(msg)
+            # First, because it raises for names that _is_multiplicative cannot handle.
+            factors = self._REGISTRY._ucum_factors(pint_name)  # noqa: SLF001
             is_alone = len(items) == 1 and exponent == 1
             if not is_alone and not self._REGISTRY._is_multiplicative(pint_name):  # noqa: SLF001
                 msg = (
@@ -483,7 +485,7 @@ class UcumUnit(Unit):
                     "because its scale has an offset or is logarithmic."
                 )
                 raise NoUcumCodeError(msg)
-            for atom, atom_exponent in self._REGISTRY._ucum_factors(pint_name):  # noqa: SLF001
+            for atom, atom_exponent in factors:
                 total = atom_exponent * int(exponent)
                 code.append(atom if total == 1 else f"{atom}{total}")
         return ".".join(code) or "1"

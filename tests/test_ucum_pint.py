@@ -450,10 +450,10 @@ def test_to_ucum_issue10(pint_ucum_registry, pint_unit, ucum_code):
         ("megahectare", "megahectare"),
         ("decibelmilliwatt", "decibelmilliwatt"),
         # Special units are valid only on their own. As strings, pint would read
-        # these as temperature differences.
+        # the temperatures as differences.
         (UnitsContainer({"degree_Celsius": 2}), "degree_Celsius"),
         (UnitsContainer({"joule": 1, "degree_Celsius": -1}), "degree_Celsius"),
-        (UnitsContainer({"decibel": 1, "meter": -1}), "decibel"),
+        ("dB/m", "(delta_)?decibel"),  # pint 0.25 reads a delta unit
     ],
 )
 def test_to_ucum_without_exact_code_raises_issue10(

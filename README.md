@@ -114,6 +114,7 @@ It comes with an additional method `from_ucum` to convert UCUM codes to pint.
 
 Quantities, measurements and units of this registry have a method `to_ucum` that returns the UCUM code of the unit.
 The magnitude and the uncertainty are not part of the code.
+Measurements need the optional package `uncertainties`.
 
 ```python
 >>> q = 5 * ureg("kg/m**3")
