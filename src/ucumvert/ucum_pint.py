@@ -13,6 +13,7 @@ from pint import (
     UnitRegistry,
     get_application_registry,
 )
+from pint.facets.measurement.objects import Measurement
 from pint.registry import Quantity, Unit
 
 from ucumvert.parser import (
@@ -480,7 +481,9 @@ class UcumUnit(Unit):
         return ".".join(code) or "1"
 
 
-class UcumQuantity(Quantity):
+class UcumCodeOfUnits:
+    """Adds to_ucum to pint classes that combine a magnitude with units."""
+
     def to_ucum(self) -> str:
         """Return the UCUM code of the unit. The magnitude is not part of the code.
 
@@ -492,9 +495,18 @@ class UcumQuantity(Quantity):
         return self.units.to_ucum()
 
 
+class UcumQuantity(UcumCodeOfUnits, Quantity):
+    pass
+
+
+class UcumMeasurement(UcumCodeOfUnits, Measurement):
+    pass
+
+
 class PintUcumRegistry(UnitRegistry):
     Quantity: TypeAlias = UcumQuantity
     Unit: TypeAlias = UcumUnit
+    Measurement: TypeAlias = UcumMeasurement
 
     def _after_init(self) -> None:
         """This is called after all __init__"""

@@ -112,8 +112,8 @@ It comes with an additional method `from_ucum` to convert UCUM codes to pint.
 >>>
 ```
 
-Quantities and units of this registry have a method `to_ucum` that returns the UCUM code of the unit.
-The magnitude is not part of the code.
+Quantities, measurements and units of this registry have a method `to_ucum` that returns the UCUM code of the unit.
+The magnitude and the uncertainty are not part of the code.
 
 ```python
 >>> q = 5 * ureg("kg/m**3")
@@ -130,7 +130,7 @@ ucumvert.ucum_pint.NoUcumCodeError: The pint unit 'slug' has no exact UCUM code.
 ```
 
 A unit that UCUM cannot express exactly raises `NoUcumCodeError`.
-Unpickled quantities and units have the method only if the registry was set as pint's application registry
+Unpickled objects have the method only if the registry was set as pint's application registry
 with `pint.set_application_registry(ureg)`.
 
 ## Tests

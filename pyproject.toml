@@ -49,6 +49,7 @@ Changelog = "https://github.com/dalito/ucumvert/releases"
 tests = [
   "pytest",
   "coverage",
+  "uncertainties",
 ]
 lint = [
   "ruff",

@@ -433,6 +433,7 @@ def test_to_ucum_issue10(pint_ucum_registry, pint_unit, ucum_code):
     quantity = pint_ucum_registry.Quantity(5, pint_unit)
     assert quantity.to_ucum() == ucum_code
     assert quantity.units.to_ucum() == ucum_code
+    assert quantity.plus_minus(0.1).to_ucum() == ucum_code
 
 
 @pytest.mark.parametrize(
